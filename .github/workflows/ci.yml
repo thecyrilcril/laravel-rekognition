@@ -19,8 +19,10 @@ jobs:
           # Pest 3 does not support PHP 8.5.
           - php: '8.5'
             pest: '3.*'
-          # Pest 5 requires Laravel 13.
+          # Pest 5 requires Laravel 13 and PHP 8.4+.
           - laravel: '12.*'
+            pest: '5.*'
+          - php: '8.3'
             pest: '5.*'
 
     name: PHP ${{ matrix.php }} / Laravel ${{ matrix.laravel }} / Pest ${{ matrix.pest }}
