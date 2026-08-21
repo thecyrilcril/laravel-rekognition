@@ -1,0 +1,49 @@
+{
+    "name": "thecyrilcril/laravel-rekognition",
+    "description": "AWS Rekognition faces, labels and text for Laravel, behind named config profiles, typed rules and a first-class fake.",
+    "keywords": ["laravel", "aws", "rekognition", "faces", "labels", "ocr", "images"],
+    "license": "MIT",
+    "authors": [
+        { "name": "Cyril Cril", "email": "cyrilcril@gmail.com" }
+    ],
+    "require": {
+        "php": "^8.3",
+        "aws/aws-sdk-php": "^3.390",
+        "illuminate/contracts": "^12.0|^13.0",
+        "illuminate/support": "^12.0|^13.0"
+    },
+    "require-dev": {
+        "larastan/larastan": "^3.0",
+        "laravel/pint": "^1.24",
+        "mockery/mockery": "^1.6",
+        "orchestra/testbench": "^9.0|^10.0|^11.0",
+        "pestphp/pest": "^3.0|^4.0|^5.0",
+        "phpstan/phpstan": "^2.1"
+    },
+    "autoload": {
+        "psr-4": { "Thecyrilcril\\Rekognition\\": "src/" }
+    },
+    "autoload-dev": {
+        "psr-4": { "Thecyrilcril\\Rekognition\\Tests\\": "tests/" }
+    },
+    "config": {
+        "sort-packages": true,
+        "allow-plugins": { "pestphp/pest-plugin": true }
+    },
+    "extra": {
+        "laravel": {
+            "providers": ["Thecyrilcril\\Rekognition\\RekognitionServiceProvider"],
+            "aliases": { "Rekognition": "Thecyrilcril\\Rekognition\\Facades\\Rekognition" }
+        }
+    },
+    "scripts": {
+        "test": "vendor/bin/pest",
+        "test:coverage": "@php -d xdebug.mode=coverage vendor/bin/pest --coverage --min=100",
+        "lint": "vendor/bin/pint",
+        "analyse": "vendor/bin/phpstan analyse",
+        "ci": ["@lint --test", "@analyse", "@test:coverage"],
+        "ci:no-coverage-gate": ["@lint --test", "@analyse", "@test"]
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}

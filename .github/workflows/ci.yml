@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.3', '8.4', '8.5']
+        laravel: ['12.*', '13.*']
+        pest: ['3.*', '4.*', '5.*']
+        exclude:
+          # Pest 3 does not support PHP 8.5.
+          - php: '8.5'
+            pest: '3.*'
+          # Pest 5 requires Laravel 13.
+          - laravel: '12.*'
+            pest: '5.*'
+
+    name: PHP ${{ matrix.php }} / Laravel ${{ matrix.laravel }} / Pest ${{ matrix.pest }}
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      # gd and fileinfo back the image pre-validation (getimagesize + finfo).
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: gd, fileinfo
+          coverage: xdebug
+
+      - name: Install dependencies
+        run: |
+          composer require "illuminate/support:${{ matrix.laravel }}" --no-interaction --no-update
+          composer require "pestphp/pest:${{ matrix.pest }}" --dev --no-interaction --no-update
+          composer update --prefer-dist --no-interaction
+
+      # The 100% coverage gate runs on the leg binitng ships on.
+      - name: Run CI suite (Pint, PHPStan, Pest with 100% coverage gate)
+        if: matrix.php == '8.5' && matrix.laravel == '13.*' && matrix.pest == '4.*'
+        run: composer ci
+
+      - name: Run CI suite (Pint, PHPStan, Pest)
+        if: ${{ !(matrix.php == '8.5' && matrix.laravel == '13.*' && matrix.pest == '4.*') }}
+        run: composer ci:no-coverage-gate
