@@ -4,6 +4,11 @@ declare(strict_types=1);
 
 namespace Thecyrilcril\Rekognition\Contracts;
 
+use Thecyrilcril\Rekognition\Exceptions\InvalidImage;
+use Thecyrilcril\Rekognition\Exceptions\TransportFailed;
+use Thecyrilcril\Rekognition\Results\LabelVerdict;
+use Thecyrilcril\Rekognition\Support\ImageSource;
+
 interface AnalyzesLabels
 {
     /**
@@ -12,4 +17,27 @@ interface AnalyzesLabels
      * held by the container.
      */
     public function profile(?string $name): static;
+
+    /**
+     * Per-call rule override, scoped to the returned instance.
+     *
+     * @param  list<string>|null  $requiredAnyOf
+     * @param  list<string>|null  $forbidden
+     */
+    public function with(
+        ?float $minLabelConfidence = null,
+        ?array $requiredAnyOf = null,
+        ?array $forbidden = null,
+        ?int $maxLabels = null,
+        ?float $minImageBrightness = null,
+        ?float $minImageSharpness = null,
+    ): static;
+
+    /**
+     * Analyse a local path or an ImageSource and return the verdict.
+     *
+     * @throws InvalidImage
+     * @throws TransportFailed
+     */
+    public function analyze(ImageSource|string $image): LabelVerdict;
 }
