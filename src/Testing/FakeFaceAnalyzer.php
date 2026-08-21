@@ -4,26 +4,38 @@ declare(strict_types=1);
 
 namespace Thecyrilcril\Rekognition\Testing;
 
-use LogicException;
 use Override;
 use Thecyrilcril\Rekognition\Contracts\AnalyzesFaces;
 use Thecyrilcril\Rekognition\Exceptions\InvalidPhoto;
 use Thecyrilcril\Rekognition\Results\FaceVerdict;
 use Thecyrilcril\Rekognition\Rules\FaceRules;
+use Thecyrilcril\Rekognition\Support\FaceResponseMapper;
 use Thecyrilcril\Rekognition\Support\ImageSource;
+use Thecyrilcril\Rekognition\Support\ProfileRepository;
 
+/**
+ * Fake face analyzer: real profiles and rules, seeded responses, no AWS and
+ * no image probe.
+ */
 final class FakeFaceAnalyzer implements AnalyzesFaces
 {
-    public ?string $profile = null;
+    private ?string $profile = null;
 
-    public ?FaceVerdict $verdict = null;
+    private ?FaceRules $rules = null;
+
+    public function __construct(
+        private readonly RekognitionFake $fake,
+        private readonly ProfileRepository $profiles,
+    ) {}
 
     #[Override]
     public function profile(?string $name): static
     {
-        $this->profile = $name;
+        $clone = clone $this;
+        $clone->profile = $name;
+        $clone->rules = $this->profiles->faces($name);
 
-        return $this;
+        return $clone;
     }
 
     #[Override]
@@ -38,13 +50,28 @@ final class FakeFaceAnalyzer implements AnalyzesFaces
         ?bool $allowSunglasses = null,
         ?bool $requireSingleFace = null,
     ): static {
-        return $this;
+        $clone = clone $this;
+        $clone->rules = $this->rules()->with(
+            minSharpness: $minSharpness,
+            minBrightness: $minBrightness,
+            maxPoseDeviation: $maxPoseDeviation,
+            faceRatioMin: $faceRatioMin,
+            faceRatioMax: $faceRatioMax,
+            smileConfidence: $smileConfidence,
+            allowSmile: $allowSmile,
+            allowSunglasses: $allowSunglasses,
+            requireSingleFace: $requireSingleFace,
+        );
+
+        return $clone;
     }
 
     #[Override]
     public function analyze(ImageSource|string $image): FaceVerdict
     {
-        return $this->verdict ?? throw new LogicException('Seed a FaceVerdict on the fake before analysing.');
+        $response = $this->fake->respond('faces', $image, $this->profile);
+
+        return FaceResponseMapper::toVerdict($response, RekognitionFake::IMAGE_WIDTH, RekognitionFake::IMAGE_HEIGHT, $this->rules());
     }
 
     #[Override]
@@ -54,9 +81,14 @@ final class FakeFaceAnalyzer implements AnalyzesFaces
         $reasons = $verdict->reasons();
 
         if ($reasons !== []) {
-            throw InvalidPhoto::fromReason($reasons[0], new FaceRules);
+            throw InvalidPhoto::fromReason($reasons[0], $this->rules());
         }
 
         return $verdict;
+    }
+
+    public function rules(): FaceRules
+    {
+        return $this->rules ??= $this->profiles->faces(null);
     }
 }

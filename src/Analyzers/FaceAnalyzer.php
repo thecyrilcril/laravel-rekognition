@@ -9,10 +9,9 @@ use Override;
 use Thecyrilcril\Rekognition\Contracts\AnalyzesFaces;
 use Thecyrilcril\Rekognition\Exceptions\InvalidPhoto;
 use Thecyrilcril\Rekognition\Exceptions\TransportFailed;
-use Thecyrilcril\Rekognition\Results\DetectedFace;
 use Thecyrilcril\Rekognition\Results\FaceVerdict;
 use Thecyrilcril\Rekognition\Rules\FaceRules;
-use Thecyrilcril\Rekognition\Support\AwsResponse;
+use Thecyrilcril\Rekognition\Support\FaceResponseMapper;
 use Thecyrilcril\Rekognition\Support\ImageProbe;
 use Thecyrilcril\Rekognition\Support\ImageSource;
 use Thecyrilcril\Rekognition\Support\ProfileRepository;
@@ -80,10 +79,7 @@ final class FaceAnalyzer implements AnalyzesFaces
             throw TransportFailed::during('DetectFaces', $exception);
         }
 
-        $faces = AwsResponse::listOfArrays($result->toArray(), 'FaceDetails');
-        $first = $faces === [] ? null : DetectedFace::fromAws($faces[0], $info->width, $info->height);
-
-        return FaceVerdict::evaluate(count($faces), $first, $info->width, $info->height, $this->rules());
+        return FaceResponseMapper::toVerdict($result->toArray(), $info->width, $info->height, $this->rules());
     }
 
     #[Override]

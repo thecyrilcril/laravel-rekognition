@@ -8,13 +8,11 @@ use Aws\Rekognition\RekognitionClient as SdkClient;
 use Override;
 use Thecyrilcril\Rekognition\Contracts\AnalyzesLabels;
 use Thecyrilcril\Rekognition\Exceptions\TransportFailed;
-use Thecyrilcril\Rekognition\Results\DetectedLabel;
-use Thecyrilcril\Rekognition\Results\ImageQuality;
 use Thecyrilcril\Rekognition\Results\LabelVerdict;
 use Thecyrilcril\Rekognition\Rules\LabelRules;
-use Thecyrilcril\Rekognition\Support\AwsResponse;
 use Thecyrilcril\Rekognition\Support\ImageProbe;
 use Thecyrilcril\Rekognition\Support\ImageSource;
+use Thecyrilcril\Rekognition\Support\LabelResponseMapper;
 use Thecyrilcril\Rekognition\Support\ProfileRepository;
 use Throwable;
 
@@ -77,16 +75,7 @@ final class LabelAnalyzer implements AnalyzesLabels
             throw TransportFailed::during('DetectLabels', $exception);
         }
 
-        $data = $result->toArray();
-
-        $labels = array_map(
-            static fn (array $label): DetectedLabel => DetectedLabel::fromAws($label, $info->width, $info->height),
-            AwsResponse::listOfArrays($data, 'Labels'),
-        );
-
-        $quality = ImageQuality::fromAws(AwsResponse::array(AwsResponse::array($data, 'ImageProperties'), 'Quality'));
-
-        return LabelVerdict::evaluate($labels, $quality, $info->width, $info->height, $rules);
+        return LabelResponseMapper::toVerdict($result->toArray(), $info->width, $info->height, $rules);
     }
 
     /**

@@ -8,20 +8,16 @@ use Aws\Rekognition\RekognitionClient as SdkClient;
 use Override;
 use Thecyrilcril\Rekognition\Contracts\AnalyzesText;
 use Thecyrilcril\Rekognition\Exceptions\TransportFailed;
-use Thecyrilcril\Rekognition\Results\DetectedText;
 use Thecyrilcril\Rekognition\Results\TextVerdict;
 use Thecyrilcril\Rekognition\Rules\TextRules;
-use Thecyrilcril\Rekognition\Support\AwsResponse;
 use Thecyrilcril\Rekognition\Support\ImageProbe;
 use Thecyrilcril\Rekognition\Support\ImageSource;
 use Thecyrilcril\Rekognition\Support\ProfileRepository;
+use Thecyrilcril\Rekognition\Support\TextResponseMapper;
 use Throwable;
 
 final class TextAnalyzer implements AnalyzesText
 {
-    /** @var list<string> */
-    private const array KEPT_TYPES = ['LINE', 'WORD'];
-
     private ?TextRules $rules = null;
 
     public function __construct(
@@ -84,17 +80,7 @@ final class TextAnalyzer implements AnalyzesText
             throw TransportFailed::during('DetectText', $exception);
         }
 
-        $texts = [];
-
-        foreach (AwsResponse::listOfArrays($result->toArray(), 'TextDetections') as $detection) {
-            $text = DetectedText::fromAws($detection, $info->width, $info->height);
-
-            if (in_array($text->type, self::KEPT_TYPES, true) && $text->confidence >= $rules->minConfidence) {
-                $texts[] = $text;
-            }
-        }
-
-        return TextVerdict::evaluate($texts, $rules);
+        return TextResponseMapper::toVerdict($result->toArray(), $info->width, $info->height, $rules);
     }
 
     /**

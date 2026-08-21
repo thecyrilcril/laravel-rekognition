@@ -4,24 +4,37 @@ declare(strict_types=1);
 
 namespace Thecyrilcril\Rekognition\Testing;
 
-use LogicException;
 use Override;
 use Thecyrilcril\Rekognition\Contracts\AnalyzesText;
 use Thecyrilcril\Rekognition\Results\TextVerdict;
+use Thecyrilcril\Rekognition\Rules\TextRules;
 use Thecyrilcril\Rekognition\Support\ImageSource;
+use Thecyrilcril\Rekognition\Support\ProfileRepository;
+use Thecyrilcril\Rekognition\Support\TextResponseMapper;
 
+/**
+ * Fake text analyzer: real profiles and rules, seeded responses, no AWS and
+ * no image probe.
+ */
 final class FakeTextAnalyzer implements AnalyzesText
 {
-    public ?string $profile = null;
+    private ?string $profile = null;
 
-    public ?TextVerdict $verdict = null;
+    private ?TextRules $rules = null;
+
+    public function __construct(
+        private readonly RekognitionFake $fake,
+        private readonly ProfileRepository $profiles,
+    ) {}
 
     #[Override]
     public function profile(?string $name): static
     {
-        $this->profile = $name;
+        $clone = clone $this;
+        $clone->profile = $name;
+        $clone->rules = $this->profiles->text($name);
 
-        return $this;
+        return $clone;
     }
 
     #[Override]
@@ -34,18 +47,36 @@ final class FakeTextAnalyzer implements AnalyzesText
         ?bool $normaliseCase = null,
         ?bool $normaliseWhitespace = null,
     ): static {
-        return $this;
+        $clone = clone $this;
+        $clone->rules = $this->rules()->with(
+            minConfidence: $minConfidence,
+            expected: $expected,
+            normaliseZeroO: $normaliseZeroO,
+            normaliseOneI: $normaliseOneI,
+            normaliseEightB: $normaliseEightB,
+            normaliseCase: $normaliseCase,
+            normaliseWhitespace: $normaliseWhitespace,
+        );
+
+        return $clone;
     }
 
     #[Override]
     public function expect(string $expected): static
     {
-        return $this;
+        return $this->with(expected: $expected);
     }
 
     #[Override]
     public function analyze(ImageSource|string $image): TextVerdict
     {
-        return $this->verdict ?? throw new LogicException('Seed a TextVerdict on the fake before analysing.');
+        $response = $this->fake->respond('text', $image, $this->profile);
+
+        return TextResponseMapper::toVerdict($response, RekognitionFake::IMAGE_WIDTH, RekognitionFake::IMAGE_HEIGHT, $this->rules());
+    }
+
+    public function rules(): TextRules
+    {
+        return $this->rules ??= $this->profiles->text(null);
     }
 }

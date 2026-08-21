@@ -7,6 +7,7 @@ namespace Thecyrilcril\Rekognition\Facades;
 use Illuminate\Support\Facades\Facade;
 use Override;
 use Thecyrilcril\Rekognition\Contracts\RekognitionClient;
+use Thecyrilcril\Rekognition\Support\ProfileRepository;
 use Thecyrilcril\Rekognition\Testing\RekognitionFake;
 
 /**
@@ -20,7 +21,7 @@ final class Rekognition extends Facade
 {
     public static function fake(): RekognitionFake
     {
-        $fake = new RekognitionFake;
+        $fake = new RekognitionFake(app(ProfileRepository::class));
 
         self::swap($fake);
 
