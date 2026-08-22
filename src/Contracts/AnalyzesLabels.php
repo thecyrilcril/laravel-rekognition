@@ -7,6 +7,7 @@ namespace Thecyrilcril\Rekognition\Contracts;
 use Thecyrilcril\Rekognition\Exceptions\InvalidImage;
 use Thecyrilcril\Rekognition\Exceptions\TransportFailed;
 use Thecyrilcril\Rekognition\Results\LabelVerdict;
+use Thecyrilcril\Rekognition\Rules\LabelRules;
 use Thecyrilcril\Rekognition\Support\ImageSource;
 
 interface AnalyzesLabels
@@ -40,4 +41,11 @@ interface AnalyzesLabels
      * @throws TransportFailed
      */
     public function analyze(ImageSource|string $image): LabelVerdict;
+
+    /**
+     * The rule set this analyzer will apply, resolved in order:
+     * built-in defaults, then the selected profile, then with() overrides.
+     * Use it when your own code needs the same thresholds.
+     */
+    public function rules(): LabelRules;
 }

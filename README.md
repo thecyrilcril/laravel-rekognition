@@ -12,27 +12,8 @@ It does three jobs:
 
 ## Installation
 
-The package is a private VCS dependency today; Packagist publication comes later. Add the repository and require it:
-
-```json
-{
-    "repositories": [
-        { "type": "vcs", "url": "https://github.com/thecyrilcril/laravel-rekognition" }
-    ],
-    "require": {
-        "thecyrilcril/laravel-rekognition": "^0.1"
-    }
-}
-```
-
 ```bash
-composer update thecyrilcril/laravel-rekognition
-```
-
-Composer needs a GitHub token to read a private repository. Locally, `composer config --global github-oauth.github.com <token>` stores one; in CI, export it as `COMPOSER_AUTH`:
-
-```bash
-COMPOSER_AUTH='{"github-oauth": {"github.com": "<token>"}}' composer install
+composer require thecyrilcril/laravel-rekognition
 ```
 
 Publish the config file:
@@ -141,6 +122,14 @@ Rekognition::text()->with(minConfidence: 90.0, normaliseCase: false)->expect('AB
 ```
 
 Resolution order is **defaults → profile → `with()`**: the built-in defaults (the constructor values in `src/Rules`) apply until `profile()` replaces them wholesale, and `with()` then replaces only the fields you name. `profile(null)` goes back to the defaults. Every call returns a new instance; nothing held by the container is mutated.
+
+`rules()` returns the rule set the analyzer will apply — defaults, then the profile, then `with()` — for when your own code needs the same thresholds:
+
+```php
+$analyzer = Rekognition::labels()->profile('proof');
+$verdict = $analyzer->analyze($path);
+$minimum = $analyzer->rules()->minLabelConfidence;
+```
 
 ## Results and exceptions
 

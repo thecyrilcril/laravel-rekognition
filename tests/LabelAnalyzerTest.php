@@ -55,8 +55,7 @@ it('uses the built-in defaults until a profile is selected', function (): void {
     $analyzer = Rekognition::labels();
 
     expect($analyzer)->toBeInstanceOf(LabelAnalyzer::class)
-        ->and($analyzer->rules())->toEqual(new LabelRules)
-        ->and($analyzer->client())->toBe(app(SdkClient::class));
+        ->and($analyzer->rules())->toEqual(new LabelRules);
 });
 
 it('selects a profile on a new instance and leaves the container one untouched', function (): void {

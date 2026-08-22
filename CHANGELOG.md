@@ -2,6 +2,12 @@
 
 All notable changes to `laravel-rekognition` will be documented in this file.
 
+## v0.1.1 — Public API tidy-up
+
+- Added `rules()` to the `AnalyzesFaces`, `AnalyzesLabels` and `AnalyzesText` contracts. The concrete analyzers and the fakes already exposed it; putting it on the contract means a consumer that type-hints the interface can read the resolved thresholds (defaults → profile → `with()`) without reaching into `Support\ProfileRepository`.
+- Removed the undocumented `client()` accessor from the analyzers. It leaked the AWS SDK client through the package surface and was absent from the fakes, so any code that relied on it would break under `Rekognition::fake()`. Test the SDK singleton through the container instead.
+- Installation docs now use `composer require`; the package is published on Packagist and the GitHub-token instructions are gone.
+
 ## v0.1.0 — Initial release
 
 - Three Rekognition capabilities behind one contract: `Rekognition::faces()` (`DetectFaces`), `Rekognition::labels()` (`DetectLabels` with `IMAGE_PROPERTIES`) and `Rekognition::text()` (`DetectText`). Each call takes a local path or an `ImageSource`, pre-validates the image (JPEG/PNG, 5 MB, decodable) before any AWS request, and returns a readonly verdict with `passes()`, `reasons()` and `toArray()`.

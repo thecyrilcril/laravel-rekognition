@@ -59,8 +59,7 @@ it('uses the built-in defaults until a profile is selected', function (): void {
     $analyzer = Rekognition::faces();
 
     expect($analyzer)->toBeInstanceOf(FaceAnalyzer::class)
-        ->and($analyzer->rules())->toEqual(new FaceRules)
-        ->and($analyzer->client())->toBe(app(SdkClient::class));
+        ->and($analyzer->rules())->toEqual(new FaceRules);
 });
 
 it('selects a profile on a new instance and leaves the container one untouched', function (): void {

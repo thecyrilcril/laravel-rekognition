@@ -90,9 +90,4 @@ final class TextAnalyzer implements AnalyzesText
     {
         return $this->rules ??= $this->profiles->text(null);
     }
-
-    public function client(): SdkClient
-    {
-        return $this->client;
-    }
 }
