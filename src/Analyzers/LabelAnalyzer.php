@@ -85,9 +85,4 @@ final class LabelAnalyzer implements AnalyzesLabels
     {
         return $this->rules ??= $this->profiles->labels(null);
     }
-
-    public function client(): SdkClient
-    {
-        return $this->client;
-    }
 }

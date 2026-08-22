@@ -102,9 +102,4 @@ final class FaceAnalyzer implements AnalyzesFaces
     {
         return $this->rules ??= $this->profiles->faces(null);
     }
-
-    public function client(): SdkClient
-    {
-        return $this->client;
-    }
 }

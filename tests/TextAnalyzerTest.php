@@ -49,8 +49,7 @@ it('uses the built-in defaults until a profile is selected', function (): void {
     $analyzer = Rekognition::text();
 
     expect($analyzer)->toBeInstanceOf(TextAnalyzer::class)
-        ->and($analyzer->rules())->toEqual(new TextRules)
-        ->and($analyzer->client())->toBe(app(SdkClient::class));
+        ->and($analyzer->rules())->toEqual(new TextRules);
 });
 
 it('selects a profile on a new instance and leaves the container one untouched', function (): void {

@@ -7,6 +7,7 @@ namespace Thecyrilcril\Rekognition\Contracts;
 use Thecyrilcril\Rekognition\Exceptions\InvalidImage;
 use Thecyrilcril\Rekognition\Exceptions\TransportFailed;
 use Thecyrilcril\Rekognition\Results\TextVerdict;
+use Thecyrilcril\Rekognition\Rules\TextRules;
 use Thecyrilcril\Rekognition\Support\ImageSource;
 
 interface AnalyzesText
@@ -44,4 +45,11 @@ interface AnalyzesText
      * @throws TransportFailed
      */
     public function analyze(ImageSource|string $image): TextVerdict;
+
+    /**
+     * The rule set this analyzer will apply, resolved in order:
+     * built-in defaults, then the selected profile, then with() overrides.
+     * Use it when your own code needs the same thresholds.
+     */
+    public function rules(): TextRules;
 }
